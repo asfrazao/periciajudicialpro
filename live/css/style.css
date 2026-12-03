@@ -212,6 +212,7 @@ h1 em { color: var(--orange-bright); font-style: normal; }
 
 .video-frame {
   position: relative;
+  aspect-ratio: 560 / 747;
   min-height: 196px;
   overflow: hidden;
   border: 1px solid rgba(255, 255, 255, .16);
@@ -251,6 +252,9 @@ h1 em { color: var(--orange-bright); font-style: normal; }
 }
 
 .video-note { margin: 9px 0 0; color: #9bb0ba; font-size: .75rem; }
+.video-fallback { min-height: 42px; padding: 10px 15px; border-color: rgba(40, 198, 239, .55); color: var(--cyan); background: rgba(4, 17, 30, .48); font-size: .68rem; }
+.video-fallback:hover { border-color: var(--cyan); color: var(--white); background: rgba(6, 54, 75, .72); }
+.video-note .video-fallback { margin: 0; }
 
 .signup-card {
   position: relative;

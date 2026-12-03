@@ -48,22 +48,40 @@ const LIVE_CONFIG = window.LIVE_CONFIG || {
   }
 
   function setupVideo() {
-    if (!videoFrame || !LIVE_CONFIG.videoSrc) return;
-    const type = LIVE_CONFIG.videoType === "external" ? "external" : "mp4";
-    const media = document.createElement(type === "external" ? "iframe" : "video");
-    media.src = LIVE_CONFIG.videoSrc;
-    media.title = "Vídeo de apresentação da Perícia Judicial Pro";
-    if (type === "external") {
-      media.loading = "lazy";
-      media.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
-      media.allowFullscreen = true;
-      media.referrerPolicy = "strict-origin-when-cross-origin";
-    } else {
-      media.controls = true;
-      media.preload = "metadata";
-      media.playsInline = true;
+    if (!videoFrame) return;
+    const source = videoFrame.dataset.videoSrc || LIVE_CONFIG.videoSrc;
+    if (!source) return;
+    const type = (videoFrame.dataset.videoType || LIVE_CONFIG.videoType) === "external" ? "external" : "mp4";
+    const loadVideo = () => {
+      if (videoFrame.dataset.videoLoaded === "true") return;
+      const media = document.createElement(type === "external" ? "iframe" : "video");
+      media.src = source;
+      media.title = "Vídeo de apresentação da Perícia Judicial Pro";
+      if (type === "external") {
+        media.loading = "lazy";
+        media.allow = "clipboard-write; encrypted-media; picture-in-picture; web-share";
+        media.allowFullscreen = true;
+        media.referrerPolicy = "strict-origin-when-cross-origin";
+      } else {
+        media.controls = true;
+        media.preload = "metadata";
+        media.playsInline = true;
+      }
+      if (videoFrame.dataset.videoAspectRatio) videoFrame.style.aspectRatio = videoFrame.dataset.videoAspectRatio;
+      if (videoPlaceholder) videoPlaceholder.replaceWith(media);
+      videoFrame.dataset.videoLoaded = "true";
+    };
+
+    if (!("IntersectionObserver" in window)) {
+      loadVideo();
+      return;
     }
-    if (videoPlaceholder) videoPlaceholder.replaceWith(media);
+    const observer = new IntersectionObserver((entries) => {
+      if (!entries.some((entry) => entry.isIntersecting)) return;
+      loadVideo();
+      observer.disconnect();
+    }, { rootMargin: "200px 0px" });
+    observer.observe(videoFrame);
   }
 
   function handlePhoneInput(event) {
