@@ -28,10 +28,10 @@ function doPost(event) {
     const params = event && event.parameter ? event.parameter : {};
     if (params.website) return output_({ ok: false, message: "Spam detectado." });
 
-    const name = clean_(params.nome);
+    const name = clean_(params.nome).slice(0, 200);
     const phone = normalizePhone_(params.whatsapp);
     const consent = String(params.consentimento || "").toLowerCase() === "true";
-    if (name.length < 3 || !phone || !consent) {
+    if (name.split(/\s+/).filter(Boolean).length < 2 || name.length < 3 || !phone || !consent) {
       return output_({ ok: false, message: "Dados obrigatórios inválidos." });
     }
 
@@ -56,11 +56,11 @@ function doPost(event) {
         new Date(),
         safeCell_(name),
         phone,
-        clean_(params.origem).slice(0, 200),
-        clean_(params.utm_source).slice(0, 200),
-        clean_(params.utm_medium).slice(0, 200),
-        clean_(params.utm_campaign).slice(0, 200),
-        clean_(params.utm_content).slice(0, 200),
+        safeCell_(clean_(params.origem).slice(0, 200)),
+        safeCell_(clean_(params.utm_source).slice(0, 200)),
+        safeCell_(clean_(params.utm_medium).slice(0, 200)),
+        safeCell_(clean_(params.utm_campaign).slice(0, 200)),
+        safeCell_(clean_(params.utm_content).slice(0, 200)),
         "Sim",
         "Recebida"
       ]);

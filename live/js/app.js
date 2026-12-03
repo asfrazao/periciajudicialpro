@@ -4,7 +4,7 @@ const LIVE_CONFIG = window.LIVE_CONFIG || {
   metaPixelId: "",
   videoSrc: "",
   videoType: "mp4",
-  whatsappGroupUrl: "https://chat.whatsapp.com/EHW8C2A8uGyKtYnu91mdru?s=cl&p=a&iam=2"
+  whatsappGroupUrl: "https://chat.whatsapp.com/FyYJV8NeUzx7UdTug5Vp8z?s=cl&p=a&iam=2"
 };
 
 (function () {
@@ -14,6 +14,7 @@ const LIVE_CONFIG = window.LIVE_CONFIG || {
   const statusElement = document.querySelector("#form-status");
   const submitButton = document.querySelector("#submit-button");
   const successPanel = document.querySelector("#success-panel");
+  const integrationFallback = document.querySelector("#integration-fallback");
   const whatsappLink = document.querySelector("#whatsapp-link");
   const phoneInput = document.querySelector("#whatsapp");
   const yearElement = document.querySelector("#current-year");
@@ -25,6 +26,10 @@ const LIVE_CONFIG = window.LIVE_CONFIG || {
 
   if (yearElement) yearElement.textContent = String(new Date().getFullYear());
   if (whatsappLink && LIVE_CONFIG.whatsappGroupUrl) whatsappLink.href = LIVE_CONFIG.whatsappGroupUrl;
+  document.querySelectorAll("[data-whatsapp-group-link]").forEach((link) => {
+    if (LIVE_CONFIG.whatsappGroupUrl) link.href = LIVE_CONFIG.whatsappGroupUrl;
+    link.addEventListener("click", trackWhatsAppGroupClick);
+  });
 
   const params = new URLSearchParams(window.location.search);
   const attribution = {};
@@ -40,6 +45,7 @@ const LIVE_CONFIG = window.LIVE_CONFIG || {
   }
 
   setupVideo();
+  trackPageView();
   phoneInput.addEventListener("input", handlePhoneInput);
   form.addEventListener("submit", handleSubmit);
 
@@ -120,9 +126,10 @@ const LIVE_CONFIG = window.LIVE_CONFIG || {
     clearErrors();
     const name = form.elements.nome.value.trim().replace(/\s+/g, " ");
     const phone = normalizePhone(form.elements.whatsapp.value);
+    const nameParts = name.split(" ").filter(Boolean);
     let valid = true;
 
-    if (name.length < 3 || !/[A-Za-zÀ-ÿ]/.test(name)) {
+    if (nameParts.length < 2 || name.length < 3 || !/[A-Za-zÀ-ÿ]/.test(name)) {
       showFieldError("nome", "Informe seu nome completo.");
       valid = false;
     }
@@ -145,6 +152,7 @@ const LIVE_CONFIG = window.LIVE_CONFIG || {
   async function handleSubmit(event) {
     event.preventDefault();
     setStatus("");
+    if (integrationFallback) integrationFallback.hidden = true;
     const result = validate();
     if (!result.valid) return;
 
@@ -153,7 +161,7 @@ const LIVE_CONFIG = window.LIVE_CONFIG || {
       return;
     }
     if (!LIVE_CONFIG.googleAppsScriptEndpoint) {
-      setStatus("A inscrição está temporariamente indisponível porque a integração ainda não foi configurada. Tente novamente mais tarde.");
+      showIntegrationFallback("Não foi possível registrar seus dados porque a integração ainda não está configurada. Você pode participar diretamente do grupo de WhatsApp.");
       return;
     }
 
@@ -181,7 +189,7 @@ const LIVE_CONFIG = window.LIVE_CONFIG || {
       showSuccess();
     } catch (error) {
       console.error("Falha ao registrar inscrição:", error);
-      setStatus("Não foi possível confirmar seu cadastro agora. Verifique sua conexão e tente novamente.");
+      showIntegrationFallback("Não foi possível registrar seus dados agora. Você pode participar diretamente do grupo de WhatsApp.");
       submitButton.disabled = false;
       submitButton.classList.remove("is-submitting");
     }
@@ -194,9 +202,27 @@ const LIVE_CONFIG = window.LIVE_CONFIG || {
 
   function showSuccess() {
     form.hidden = true;
+    if (integrationFallback) integrationFallback.hidden = true;
     successPanel.hidden = false;
     successPanel.scrollIntoView({ behavior: "smooth", block: "nearest" });
     trackLeadOnce();
+    window.setTimeout(() => {
+      if (LIVE_CONFIG.whatsappGroupUrl) window.location.assign(LIVE_CONFIG.whatsappGroupUrl);
+    }, 1800);
+  }
+
+  function showIntegrationFallback(message) {
+    setStatus(message, "fallback");
+    if (integrationFallback) {
+      integrationFallback.hidden = false;
+      integrationFallback.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+  }
+
+  function trackPageView() {
+    if (!LIVE_CONFIG.metaPixelId) return;
+    initializeMetaPixel();
+    window.fbq("track", "PageView");
   }
 
   function trackLeadOnce() {
@@ -206,6 +232,12 @@ const LIVE_CONFIG = window.LIVE_CONFIG || {
     initializeMetaPixel();
     window.fbq("track", "Lead");
     window.sessionStorage.setItem(key, "1");
+  }
+
+  function trackWhatsAppGroupClick() {
+    if (!LIVE_CONFIG.metaPixelId) return;
+    initializeMetaPixel();
+    window.fbq("trackCustom", "WhatsAppGroupClick");
   }
 
   function initializeMetaPixel() {
