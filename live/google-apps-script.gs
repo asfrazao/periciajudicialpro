@@ -4,7 +4,7 @@
  * 2. Preencha SHEET_ID com o ID da planilha (somente aqui, nunca no frontend).
  * 3. Implante como Web app: executar como você; acesso: qualquer pessoa.
  */
-const SHEET_ID = "COLE_O_ID_DA_PLANILHA_AQUI";
+const SHEET_ID = "1mxAfwEROjx92Svq7jYV77ZLpjFq2hPLu2v3LHlocNZk";
 const SHEET_NAME = "Inscricoes";
 const HEADERS = [
   "Data/hora do cadastro",
