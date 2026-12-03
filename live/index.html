@@ -226,6 +226,7 @@
       </div>
       <div class="footer-links">
         <a href="../politica-de-privacidade.html">Política de privacidade</a>
+        <button class="privacy-preferences" id="privacy-preferences" type="button">Preferências de privacidade</button>
         <a href="../index.html">Site principal</a>
         <span>© <span id="current-year">2026</span> Perícia Judicial Pro. Todos os direitos reservados.</span>
       </div>
@@ -233,7 +234,19 @@
     </div>
   </footer>
 
+  <section class="tracking-consent" id="tracking-consent" role="dialog" aria-labelledby="tracking-consent-title" aria-describedby="tracking-consent-description">
+    <div class="tracking-consent-copy">
+      <p class="tracking-consent-title" id="tracking-consent-title">Preferências de privacidade</p>
+      <p id="tracking-consent-description">Usamos o Meta Pixel, somente com sua autorização, para medir a visita e melhorar nossas campanhas. A recusa não impede sua inscrição. <a href="../politica-de-privacidade.html" target="_blank" rel="noopener noreferrer">Leia a política de privacidade.</a></p>
+    </div>
+    <div class="tracking-consent-actions">
+      <button class="consent-button consent-button-accept" id="accept-tracking" type="button">Aceitar rastreamento</button>
+      <button class="consent-button consent-button-reject" id="reject-tracking" type="button">Recusar rastreamento</button>
+    </div>
+  </section>
+
   <script src="js/config.js" defer></script>
+  <script src="js/meta-pixel.js" defer></script>
   <script src="js/app.js" defer></script>
 </body>
 </html>

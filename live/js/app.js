@@ -46,7 +46,6 @@ const LIVE_CONFIG = window.LIVE_CONFIG || {
   }
 
   setupVideo();
-  trackPageView();
   phoneInput.addEventListener("input", handlePhoneInput);
   form.addEventListener("submit", handleSubmit);
 
@@ -213,6 +212,7 @@ const LIVE_CONFIG = window.LIVE_CONFIG || {
     successPanel.scrollIntoView({ behavior: "smooth", block: "nearest" });
     if (!isDuplicate) trackLeadOnce();
     window.setTimeout(() => {
+      trackWhatsAppGroupClick();
       if (LIVE_CONFIG.whatsappGroupUrl) window.location.assign(LIVE_CONFIG.whatsappGroupUrl);
     }, 1800);
   }
@@ -225,42 +225,11 @@ const LIVE_CONFIG = window.LIVE_CONFIG || {
     }
   }
 
-  function trackPageView() {
-    if (!LIVE_CONFIG.metaPixelId) return;
-    initializeMetaPixel();
-    window.fbq("track", "PageView");
-  }
-
   function trackLeadOnce() {
-    if (!LIVE_CONFIG.metaPixelId) return;
-    const key = "pericia-judicial-pro-live-lead";
-    if (window.sessionStorage.getItem(key) === "1") return;
-    initializeMetaPixel();
-    window.fbq("track", "Lead");
-    window.sessionStorage.setItem(key, "1");
+    if (window.PJPMetaPixel) window.PJPMetaPixel.trackLead();
   }
 
   function trackWhatsAppGroupClick() {
-    if (!LIVE_CONFIG.metaPixelId) return;
-    initializeMetaPixel();
-    window.fbq("trackCustom", "WhatsAppGroupClick");
-  }
-
-  function initializeMetaPixel() {
-    if (typeof window.fbq === "function") return;
-    const pixelId = LIVE_CONFIG.metaPixelId;
-    const script = document.createElement("script");
-    window.fbq = function () {
-      window.fbq.callMethod ? window.fbq.callMethod.apply(window.fbq, arguments) : window.fbq.queue.push(arguments);
-    };
-    if (!window._fbq) window._fbq = window.fbq;
-    window.fbq.push = window.fbq;
-    window.fbq.loaded = true;
-    window.fbq.version = "2.0";
-    window.fbq.queue = [];
-    window.fbq("init", pixelId);
-    script.async = true;
-    script.src = "https://connect.facebook.net/en_US/fbevents.js";
-    document.head.appendChild(script);
+    if (window.PJPMetaPixel) window.PJPMetaPixel.trackWhatsAppGroupClick();
   }
 })();
