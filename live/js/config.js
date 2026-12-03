@@ -1,7 +1,7 @@
 /* Configurações públicas da landing page. Não inserir segredos neste arquivo. */
 window.LIVE_CONFIG = {
-  // URL do Web App do Google Apps Script. Deixe vazio até a implantação.
-  googleAppsScriptEndpoint: "",
+  // URL pública do Web App do Google Apps Script; não inserir credenciais aqui.
+  googleAppsScriptEndpoint: "https://script.google.com/macros/s/AKfycbyBlMgBmX6lmr0rGK4sUPmVFKHhBEN_NaAmPLBO4jkpTeotgWbqbgObkEDLwnqq5tbD/exec",
 
   // Preencha somente depois de criar o Pixel e revisar a política de consentimento.
   metaPixelId: "",

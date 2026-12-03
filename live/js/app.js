@@ -14,6 +14,7 @@ const LIVE_CONFIG = window.LIVE_CONFIG || {
   const statusElement = document.querySelector("#form-status");
   const submitButton = document.querySelector("#submit-button");
   const successPanel = document.querySelector("#success-panel");
+  const successMessage = document.querySelector("#success-message");
   const integrationFallback = document.querySelector("#integration-fallback");
   const whatsappLink = document.querySelector("#whatsapp-link");
   const phoneInput = document.querySelector("#whatsapp");
@@ -186,7 +187,7 @@ const LIVE_CONFIG = window.LIVE_CONFIG || {
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       const data = await response.json();
       if (!data || data.ok !== true) throw new Error(data && data.message ? data.message : "Resposta inválida do servidor");
-      showSuccess();
+      showSuccess(data.duplicate === true);
     } catch (error) {
       console.error("Falha ao registrar inscrição:", error);
       showIntegrationFallback("Não foi possível registrar seus dados agora. Você pode participar diretamente do grupo de WhatsApp.");
@@ -200,12 +201,17 @@ const LIVE_CONFIG = window.LIVE_CONFIG || {
     return `${Date.now()}-${Math.random().toString(16).slice(2)}`;
   }
 
-  function showSuccess() {
+  function showSuccess(isDuplicate) {
     form.hidden = true;
     if (integrationFallback) integrationFallback.hidden = true;
+    if (successMessage) {
+      successMessage.textContent = isDuplicate
+        ? "Seu cadastro já estava registrado. Entre no nosso grupo de WhatsApp para receber as informações da live gratuita."
+        : "Inscrição realizada! Entre no nosso grupo de WhatsApp para receber as informações da live gratuita.";
+    }
     successPanel.hidden = false;
     successPanel.scrollIntoView({ behavior: "smooth", block: "nearest" });
-    trackLeadOnce();
+    if (!isDuplicate) trackLeadOnce();
     window.setTimeout(() => {
       if (LIVE_CONFIG.whatsappGroupUrl) window.location.assign(LIVE_CONFIG.whatsappGroupUrl);
     }, 1800);
